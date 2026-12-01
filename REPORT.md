@@ -91,8 +91,8 @@ Build full: **613** node / **2024** cạnh; lớp cạnh: deterministic 1401 · 
 
 ## 6. GraphRAG
 
-- q11: trang nào lọt vào subgraph? So với top-6 của flat: …
-- Bỏ hub cut-off thì sao (số node, chất lượng câu trả lời): …
+- q11 (“Does PDF export require any third-party library?”): seed `ent:pdf export` + BM25 pages (`…-third-party-libraries`, `…-about-security`, `…-basics-architecture`). Subgraph ~**87** node / **131** cạnh; trong đó **29** page node gồm đủ gold conflict (`…-features-pdf-export`, `…-about-security`, `…-integrations-third-party-libraries`). Top-6 textualize ưu tiên theo số fact cite nên đôi khi kéo nhầm Timeline/webpack/loading-data; flat top-6 giữ đúng 3 trang gold + chart-export/architecture. Hybrid (`--hybrid`) bổ sung chunk flat → answer nêu PDFKit/SVG-to-PDFKit và “no required runtime deps”.
+- Bỏ hub cut-off (`HUB_DEGREE` ∞): subgraph phình **87→178** node, **131→318** cạnh; top pages gần như không đổi; câu trả lời vẫn “Yes, PDFKit…” từ security/webpack — không rõ hơn, chỉ nhiễu hơn. Hub cut-off hữu ích để chặn lan qua node độ cao.
 
 ## 7. Benchmark
 

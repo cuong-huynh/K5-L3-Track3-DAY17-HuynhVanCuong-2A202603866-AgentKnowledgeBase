@@ -35,11 +35,18 @@ Nhận xét: Gần nửa corpus là hai bản Timeline gần trùng (`timeline-j
 
 ## 2. Chunking, BM25, flat RAG
 
+So retrieval-only (top-6 BM25, không gọi LLM). Trên 23 câu có gold: cả hai strategy đều có ≥1 gold trong top-6 ở mọi câu; đủ *toàn bộ* gold: `fixed` 19/23, `heading` 20/23.
+
 | Câu hỏi | Gold page | `fixed` top-6 có gold? | `heading` top-6 có gold? |
 |---|---|---|---|
-| … | … | … | … |
+| q01 WebGL support | `…-integrations-webgl` | có | có |
+| q05 self links | `…-features-self-links` | có | có |
+| q08 Leaflet / map mode | `…-basics-map-mode` | có | có |
+| q10 3D + map mode | `…-3d-view`, `…-map-mode` | có (≥1) | có (≥1) |
+| q11 PDF third-party (conflict) | pdf-export + security + third-party | có 2/3 (thiếu `…-pdf-export`) | có **3/3** |
+| q15 3D focal distance | `…-features-3d-view` | có | có |
 
-Vì sao breadcrumb và tokenizer tách `camelCase` giúp BM25?
+`heading` thắng rõ ở q11: breadcrumb kiểu `PDF Export > Dependencies` giúp BM25 kéo đúng trang pdf-export vào top-6, trong khi cửa sổ `fixed` lệch sang architecture/security. Tokenizer tách `camelCase` và `GraphNexus.webGLSupport` thành `web`/`gl`/`support`… nên query “WebGL support” khớp symbol API dù viết hoa/chấm khác câu hỏi.
 
 ## 3. Agentic loop
 

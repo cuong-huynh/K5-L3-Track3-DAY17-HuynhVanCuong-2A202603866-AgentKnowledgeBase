@@ -76,13 +76,18 @@ Single-hop/đủ ngữ cảnh sớm: agentic chỉ thêm ~1 lời gọi fast. C�
 
 ## 5. Knowledge graph
 
+Build full: **613** node / **2024** cạnh; lớp cạnh: deterministic 1401 · llm 186 · derived 437. Chi phí graph index: 100 lời gọi (tiếp sau smoke 10), 117 848 / 139 232 token, ~$0.07.
+
 | Loại node / quan hệ | Số lượng | Lớp |
 |---|---|---|
-| … | … | … |
+| Symbol / Page / Feature | 266 / 110 / 72 | node |
+| MENTIONS / MEMBER_OF / LINKS_TO | 434 / 415 / 347 | deterministic |
+| MENTIONED_IN / RELATED | 259 / 178 | derived |
+| PART_OF / REQUIRES / CONFIGURED_BY | 75 / 51 / 31 | llm |
 
-- Tỉ lệ triple bị loại: sai ontology …%, sai evidence …%.
-- 3 triple hữu ích nhất: …
-- 1 triple sai lọt qua bộ lọc, và vì sao lọt: …
+- Tỉ lệ triple bị loại (mẫu `--limit 10`): sai ontology **0%**, sai evidence **~3%** (1/29); full run giữ **186** triple hợp lệ.
+- 3 triple hữu ích: `map mode -REQUIRES-> Leaflet` [about-security]; `PDF chart export -REQUIRES-> PDFKit` [about-security]; `forced RTL mode -REPLACED_BY-> RTL auto support` [right-to-left-text].
+- 1 triple sai lọt lưới: `map mode -INCOMPATIBLE_WITH-> no third-party dependencies in the core library` — evidence chỉ nói “no third-party dependencies in the core library” (không nói map mode xung đột); `evidence_ok` vẫn pass vì quote có trên trang, nhưng quan hệ bị gán sai.
 
 ## 6. GraphRAG
 

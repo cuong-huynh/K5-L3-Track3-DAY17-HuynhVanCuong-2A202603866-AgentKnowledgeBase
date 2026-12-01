@@ -2,7 +2,7 @@
 
 > Sao chép tệp này thành `REPORT.md` ở gốc repo. Tối đa 4 trang. Mỗi nhận định nên dẫn về một con số hoặc một câu hỏi cụ thể (`q11`, `q14`…).
 
-**Họ tên:** Huỳnh Văn Cường · **MSSV:** 2A202603866 · **Provider / model:** `LLM_PROVIDER=anthropic`, `MODEL_STRONG=claude-sonnet-5-5`, `MODEL_FAST=claude-haiku-5-5`
+**Họ tên:** Huỳnh Văn Cường · **MSSV:** 2A202603866 · **Provider / model:** `LLM_PROVIDER=openai` (FPT `token-api.fpt.ai`), `MODEL_STRONG=DeepSeek-V4.1-Flash`, `MODEL_FAST=DeepSeek-V4.1-Flash`
 
 ## 0. Đọc repo (mục 0.1)
 
@@ -52,11 +52,19 @@ So retrieval-only (top-6 BM25, không gọi LLM). Trên 23 câu có gold: cả h
 
 | Câu | Số bước | Chuỗi hành động | Dừng vì |
 |---|---|---|---|
-| (dừng ngay bước 1) | | | |
-| (phải `follow_links`) | | | |
-| q24 hoặc q25 | | | |
+| q01 WebGL (single-hop) | 1 | `answer` | judge đủ ngay sau search ban đầu |
+| map/3D (cross-component) | 1 | `answer` | search đầu đã kéo `…-3d-view` (đủ để trả lời); không cần thêm bước |
+| q24 license cost (unanswerable) | 4 | `search` → `search` → **`follow_links`** → `search` | hết `max_steps`, `sufficient=False`; generator abstain: *The documentation does not cover this.* |
 
-Agentic tốn thêm bao nhiêu lời gọi LLM / token so với flat?
+Agentic vs flat (cùng model, usage thật):
+
+| Câu | flat calls (in/out) | agentic calls (in/out) | Thêm |
+|---|---|---|---|
+| q01 | 1 (585/86) | 2 (993/367) | +1 judge |
+| map/3D | 1 (1133/189) | 2 (1609/307) | +1 judge |
+| q24 | 1 (951/37) | 5 (7442/657) | +4 judge; ~7.8× token in |
+
+Single-hop/đủ ngữ cảnh sớm: agentic chỉ thêm ~1 lời gọi fast. Câu unanswerable phải lặp retrieval (kèm `follow_links`) nên đắt hơn rõ; đổi lại đúng abstain thay vì bịa giá license.
 
 ## 4. Compiled wiki
 

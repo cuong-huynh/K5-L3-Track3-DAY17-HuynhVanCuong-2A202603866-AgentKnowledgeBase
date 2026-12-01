@@ -100,16 +100,21 @@ Dán bảng chính từ `out/benchmark.md`:
 
 | system | accuracy | gold-page recall | latency (s) | LLM calls | tokens in / out | cost / q (USD) | errors |
 |---|---|---|---|---|---|---|---|
+| closed_book | 10% | 0% | 9.48 | 1.0 | 70 / 481 | 0.0002 | 0 |
+| flat | 94% | 93% | 4.81 | 1.0 | 1048 / 197 | 0.0001 | 0 |
+| agentic | 92% | 92% | 8.66 | 2.3 | 2231 / 393 | 0.0003 | 0 |
+| wiki | 78% | 75% | 4.16 | 1.0 | 3154 / 207 | 0.0002 | 0 |
+| graph | 66% | 72% | 3.60 | 1.0 | 2277 / 162 | 0.0002 | 0 |
+| hybrid | 78% | 92% | 4.58 | 1.0 | 2509 / 177 | 0.0002 | 0 |
 
-1. Hệ thống thắng ở từng loại câu, và vì sao (1–2 câu cụ thể làm dẫn chứng): …
-2. Recall có giải thích được accuracy không? Trường hợp recall cao mà vẫn sai: …
-3. Điểm hoà vốn của wiki / graph (cách tính và kết quả): …
-4. Kiểm tra tay 5 câu: đồng ý với judge …/5. Thiên lệch có thể có khi judge cùng model với generator: …
+1. Hệ thống thắng ở từng loại câu, và vì sao (1–2 câu cụ thể làm dẫn chứng): `flat` dẫn `single_hop`/`multi_hop` (100%); `agentic`/`hybrid` thắng `cross_component` (100%, vd. q14 Timeline JS vs React — agentic gom đủ hai guide); `wiki` thắng `conflict`/`aggregation` (q11 flag CONFLICT PDFKit vs “no deps”; q07 centrality direction đủ hơn flat 0.5). `graph` yếu multi_hop (50%, q17/q18 abstain hoặc thiếu fact).
+2. Recall có giải thích được accuracy không? Trường hợp recall cao mà vẫn sai: có tương quan (flat 93%/94%) nhưng không đủ: `graph` q03 recall 1.0 mà score 0 (abstain “docs do not cover” dù organic layout có trong context); `flat` q11 recall 1.0 score 0.5 vì chọn một phía PDFKit không nêu mâu thuẫn.
+3. Điểm hoà vốn của wiki / graph (cách tính và kết quả): `n = index_cost / (cost_flat/q − cost_sys/q)`. Index wiki **0.0903**, graph **0.0739** USD; cost/q flat **0.0001**, wiki/graph **0.0002** → tiết kiệm ≤ 0 so với flat → **không bao giờ hoà vốn** trên chi phí hỏi. (So với agentic 0.0003, wiki tiết 0.0001/q → ~903 câu mới bù index.)
+4. Kiểm tra tay 5 câu: đồng ý với judge **4/5**. Đồng ý: flat/wiki q11, graph q03, flat q14 (0.5 hơi chặt nhưng hợp lý). Không đồng ý: agentic q18 (answer đã nêu “future major” + “six months notice” mà score 0, reason rỗng — parse/judge lỗi). Thiên lệch cùng-model: có thể tự ưu tiên câu dài/hedge giống generator; conflict dễ cho 0.5 khi không dùng đúng từ “contradiction”.
+5. Bootstrap 95% hiệu accuracy flat−agentic trên 25 câu × 1000: **[−0.06, 0.12]** chứa 0 → chưa đủ bằng chứng flat hơn agentic; flat−wiki **[0.02, 0.32]** không chứa 0.
 
-Giới hạn của kết quả (cỡ mẫu, số lần chạy, giá token có thật hay placeholder): …
+Giới hạn của kết quả (cỡ mẫu, số lần chạy, giá token có thật hay placeholder): n=25, 1 lần chạy; `PRICE_*` trong .env là số FPT đã ghi (0.036/0.5) nhưng vẫn ước lượng cost báo cáo; cache LLM làm latency/cost lệch lần chạy lại.
 
 ## 8. Khuyến nghị
 
-> *"Với một bộ tài liệu SDK thật của công ty, tôi sẽ chọn … vì …"*
-
-(3–5 câu, dựa trên số liệu ở mục 7.)
+> *"Với một bộ tài liệu SDK thật của công ty, tôi sẽ chọn flat RAG (heading + BM25) làm mặc định vì accuracy 94%, recall 93%, rẻ và nhanh nhất trên corpus này; bật agentic khi câu cần nhiều trang/cross-component (q14); giữ compiled wiki như lớp soạn thảo CONFLICT cho hỗ trợ viên, không dùng graph/hybrid làm primary vì accuracy thấp hơn flat dù đã trả chi phí index và không bao giờ hoà vốn so với flat trên đơn giá hiện tại."*

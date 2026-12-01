@@ -68,8 +68,11 @@ Single-hop/đủ ngữ cảnh sớm: agentic chỉ thêm ~1 lời gọi fast. C�
 
 ## 4. Compiled wiki
 
-- Dòng `CONFLICT:` tìm được (trích nguyên văn) và kết quả kiểm tra trên trang gốc: …
-- Chi phí index wiki (`out/index_costs.json`): … lời gọi, … token vào / … token ra.
+- Dòng `CONFLICT:` (trích từ `data/wiki/export.md` / `dependencies-security.md`):
+  - `CONFLICT: PDF export has no dependencies because the PDF writer is built into Nexus [graph-nexus-features-pdf-export] vs PDF export uses PDFKit and can also use SVG-to-PDFKit [graph-nexus-integrations-third-party-libraries].`
+  - (bản security) `… vs "using Nexus PDF chart export requires importing PDFKit and optionally SVG-to-PDFKit as third-party plugins" [graph-nexus-about-security] …`
+- Kiểm trang gốc: `…-pdf-export` mục Dependencies = “None. The PDF writer is built into Nexus…”; `…-about-security` và `…-third-party-libraries` nêu PDFKit / SVG-to-PDFKit → mâu thuẫn thật (q11). `--ask` wiki cũng flag contradiction.
+- Near-dup: 16 trang (timeline-react → timeline-js). Chi phí index wiki (`out/index_costs.json`): **148** lời gọi, **256 959** token vào / **162 052** token ra, ~$0.09 (ước giá FPT/DeepSeek trong `.env`).
 
 ## 5. Knowledge graph
 
